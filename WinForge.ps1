@@ -29,10 +29,11 @@ $spanish = $Language -eq 'es'
 # Each build owns its own paths, including its transcript and registry names.
 $scratchRoot = if ($ScratchDisk) { "${ScratchDisk}:\" } else { $PSScriptRoot }
 $runId = [Guid]::NewGuid().ToString('N')
-$ScratchDisk = Join-Path $scratchRoot "winforge-build-$runId"
-New-Item -ItemType Directory -Path $ScratchDisk | Out-Null
-$logPath = Join-Path $ScratchDisk 'winforge.log'
-$mountPath = Join-Path $ScratchDisk 'scratchdir'
+$buildRoot = Join-Path $scratchRoot "winforge-build-$runId"
+New-Item -ItemType Directory -Path $buildRoot | Out-Null
+$mediaPath = Join-Path $buildRoot 'tiny10'
+$logPath = Join-Path $buildRoot 'winforge.log'
+$mountPath = Join-Path $buildRoot 'scratchdir'
 $mountAttempted = $false
 $loadedHives = @()
 $transcriptStarted = $false
@@ -62,7 +63,7 @@ function Read-ImageIndex {
 try {
     Start-Transcript -Path $logPath | Out-Null
     $transcriptStarted = $true
-    Write-Host "WinForge: $ScratchDisk"
+    Write-Host "WinForge: $buildRoot"
     Write-Host "WinForge / $Profile"
     $plan.RemoveIfPresent | Out-Host
 
@@ -77,7 +78,7 @@ try {
     }
     $OSCDIMG = (Resolve-Path -LiteralPath $OscdimgPath).ProviderPath
 
-    New-Item -ItemType Directory -Path "$ScratchDisk\tiny10" | Out-Null
+    New-Item -ItemType Directory -Path $mediaPath | Out-Null
 
     $prompt = if ($spanish) { 'Unidad de la ISO montada (C-Z)' } else { 'Mounted ISO drive letter (C-Z)' }
     do {
@@ -90,7 +91,7 @@ try {
     if (Test-Path -LiteralPath "$DriveLetter\autounattend.xml") {
         throw 'Source contains an unattended setup file. Use original installation media.'
     }
-    if ([IO.Path]::GetPathRoot($ScratchDisk).TrimEnd('\') -ieq $DriveLetter) {
+    if ([IO.Path]::GetPathRoot($buildRoot).TrimEnd('\') -ieq $DriveLetter) {
         throw "The source media and build workspace must be on different drives."
     }
     $sourceWim = "$DriveLetter\sources\install.wim"
@@ -123,9 +124,9 @@ try {
     }
 
     if ($spanish) { Write-Host 'Copiando imagen de Windows...' } else { Write-Host 'Copying Windows image...' }
-    Copy-Item -Path "$DriveLetter\*" -Destination "$ScratchDisk\tiny10" -Recurse -Force | Out-Null
-    $wimFilePath = "$ScratchDisk\tiny10\sources\install.wim"
-    $copiedEsd = "$ScratchDisk\tiny10\sources\install.esd"
+    Copy-Item -Path "$DriveLetter\*" -Destination $mediaPath -Recurse -Force | Out-Null
+    $wimFilePath = "$mediaPath\sources\install.wim"
+    $copiedEsd = "$mediaPath\sources\install.esd"
     if ($sourceImage -eq $sourceEsd) {
         Export-WindowsImage -SourceImagePath $sourceEsd -SourceIndex $index -DestinationImagePath $wimFilePath -CompressionType Maximum -CheckIntegrity
         $index = 1
@@ -188,12 +189,13 @@ try {
     $mountAttempted = $false
 
     if ($spanish) { Write-Host 'Exportando imagen...' } else { Write-Host 'Exporting image...' }
-    Export-WindowsImage -SourceImagePath "$ScratchDisk\tiny10\sources\install.wim" -SourceIndex $index -DestinationImagePath "$ScratchDisk\tiny10\sources\install2.wim" -CompressionType Maximum -CheckIntegrity
-    Remove-Item -LiteralPath "$ScratchDisk\tiny10\sources\install.wim" -Force | Out-Null
-    Rename-Item -LiteralPath "$ScratchDisk\tiny10\sources\install2.wim" -NewName "install.wim" | Out-Null
+    $exportPath = Join-Path $mediaPath 'sources\install2.wim'
+    Export-WindowsImage -SourceImagePath $wimFilePath -SourceIndex $index -DestinationImagePath $exportPath -CompressionType Maximum -CheckIntegrity
+    Remove-Item -LiteralPath $wimFilePath -Force | Out-Null
+    Rename-Item -LiteralPath $exportPath -NewName "install.wim" | Out-Null
 
     if ($CompactInstall) {
-        Copy-Item -LiteralPath "$PSScriptRoot\autounattend.xml" -Destination "$ScratchDisk\tiny10\autounattend.xml" -Force
+        Copy-Item -LiteralPath "$PSScriptRoot\autounattend.xml" -Destination "$mediaPath\autounattend.xml" -Force
     }
 
     # Create timestamp for ISO filename
@@ -205,7 +207,7 @@ try {
     Write-Host "ISO: $isoPath"
 
     # Create the ISO using oscdimg
-    & "$OSCDIMG" '-m' '-o' '-u2' '-udfver102' "-bootdata:2#p0,e,b$ScratchDisk\tiny10\boot\etfsboot.com#pEF,e,b$ScratchDisk\tiny10\efi\microsoft\boot\efisys.bin" "$ScratchDisk\tiny10" "$partialIsoPath"
+    & "$OSCDIMG" '-m' '-o' '-u2' '-udfver102' "-bootdata:2#p0,e,b$mediaPath\boot\etfsboot.com#pEF,e,b$mediaPath\efi\microsoft\boot\efisys.bin" $mediaPath "$partialIsoPath"
 
     if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $partialIsoPath -PathType Leaf) -and (Get-Item -LiteralPath $partialIsoPath).Length -gt 0) {
         Move-Item -LiteralPath $partialIsoPath -Destination $isoPath
@@ -216,7 +218,7 @@ try {
     Get-FileHash -LiteralPath $isoPath -Algorithm SHA256 | Format-List | Out-Host
 
     # Clean up
-    Remove-Item -LiteralPath "$ScratchDisk\tiny10" -Recurse -Force | Out-Null
+    Remove-Item -LiteralPath $mediaPath -Recurse -Force | Out-Null
     if (Test-Path -LiteralPath $mountPath) { Remove-Item -LiteralPath $mountPath -Recurse -Force | Out-Null }
 
     Write-Host "ISO: $isoPath"
@@ -225,7 +227,7 @@ try {
 }
 catch {
     Write-Warning "Build failed: $_"
-    Write-Warning "Diagnostic workspace retained: $ScratchDisk"
+    Write-Warning "Diagnostic workspace retained: $buildRoot"
     throw
 }
 finally {

@@ -52,3 +52,13 @@ if (!$rejected) { throw 'A wildcard KeepApp must fail' }
 $after = @(Get-ChildItem -LiteralPath $root -Force | Select-Object -ExpandProperty Name)
 if (Compare-Object $before $after) { throw 'Preview modified the repository' }
 Write-Host 'Syntax, safety and profile preview checks passed.'
+
+# Preview exits before the build creates a workspace. Test that path separately.
+$principal = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
+if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    & "$PSScriptRoot\BuildStartup.ps1"
+} elseif ($env:GITHUB_ACTIONS -eq 'true') {
+    throw 'Windows CI must exercise build startup with administrator rights.'
+} else {
+    Write-Host 'Skipped build startup (requires elevation).'
+}
