@@ -1,5 +1,7 @@
 # Windows 10 Optimizer - Documentation
 
+**Live PC changes.** Only the current account loses the listed apps. Services and some policies change system-wide. Review the fixed app list in the script. ISO profile options do not apply here.
+
 ## Overview
 
 The Windows 10 Optimizer is a powerful tool designed to enhance the performance and privacy of existing Windows 10 installations. This script automates multiple optimization tasks that would typically be performed manually, providing a comprehensive solution for customizing and optimizing Windows 10 installations.
@@ -9,10 +11,10 @@ The Windows 10 Optimizer is a powerful tool designed to enhance the performance 
 ### Security and Preparation
 The script implements several security measures before making any modifications:
 
-- Verifies and requests administrator permissions
+- Requires an elevated PowerShell session
 - Offers system restore point creation
 - Generates detailed operation logs
-- Verifies PowerShell execution policy
+- Respects the existing PowerShell execution policy
 
 ### Application Optimization
 Removes non-essential preinstalled Windows 10 applications, including:
@@ -26,7 +28,7 @@ Removes non-essential preinstalled Windows 10 applications, including:
 ### Privacy Enhancements
 Implements multiple settings to improve privacy:
 
-- Disables Windows telemetry
+- Requests reduced diagnostic data where supported
 - Configures data collection policies
 - Deactivates personalized advertising
 - Disables customized experiences
@@ -37,21 +39,19 @@ Manages system services to improve performance:
 
 - Disables telemetry service (DiagTrack)
 - Deactivates WAP Push Message service
-- Optimizes Windows Search service
+- Preserves Windows Search by default
 
 ### System Cleanup
 Performs comprehensive system cleaning:
 
-- Removes temporary files
-- Cleans recycle bin
-- Runs disk cleanup tool
-- Removes unnecessary caches
+- Offers optional Recycle Bin cleanup
+- Offers to open Disk Cleanup for manual selection
 
 ### Optional Features
 Offers additional customization options:
 
 - Microsoft Edge uninstallation
-- OneDrive removal
+- OneDrive uninstallation without recursively deleting sync folders
 - System restart upon completion
 
 ## System Requirements
@@ -71,7 +71,7 @@ Offers additional customization options:
 2. **Execution**:
    - Open PowerShell as administrator
    - Navigate to script directory
-   - Execute: `.\windows10-optimizer.ps1`
+   - Execute: `.\windows10-optimizer-en.ps1`
 
 3. **Follow-up**:
    - Follow interactive on-screen instructions
@@ -81,7 +81,7 @@ Offers additional customization options:
 ## Log File
 
 The script automatically generates a detailed log file on the user's desktop with the format:
-`windows10_optimization_YYYY-MM-DD-HH-mm.log`
+`windows10_optimization_YYYY-MM-DD-HH-mm-ss.log`
 
 This file contains:
 - Execution time and date
@@ -94,7 +94,7 @@ This file contains:
 - Creating a restore point before execution is recommended
 - Script requires administrator privileges
 - All operations are logged for auditing
-- Modifications are reversible through restore point
+- A restore point does not replace a backup; not all changes can be reversed. Back up or snapshot the system first.
 
 ## Troubleshooting
 
