@@ -1,0 +1,14 @@
+name: Validate scripts
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse PowerShell and check safety regressions
+        shell: powershell
+        run: .\tests\Validate.ps1

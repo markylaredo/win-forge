@@ -1,5 +1,7 @@
 # Optimizador de Windows 10 - Documentación
 
+**Cambios en el equipo actual.** Solo se quitan aplicaciones de la cuenta actual. Los cambios de servicios y algunas políticas afectan a todo el equipo. Los perfiles de ISO no se aplican.
+
 ## Descripción General
 
 El Optimizador de Windows 10 es una herramienta diseñada para mejorar el rendimiento y la privacidad de sistemas Windows 10 ya instalados. Este script automatiza múltiples tareas de optimización que normalmente se realizarían manualmente, proporcionando una solución integral para personalizar y optimizar la instalación de Windows 10.
@@ -9,10 +11,10 @@ El Optimizador de Windows 10 es una herramienta diseñada para mejorar el rendim
 ### Seguridad y Preparación
 El script implementa varias medidas de seguridad antes de realizar cualquier modificación:
 
-- Verifica y solicita permisos de administrador
+- Requiere una sesión de PowerShell como administrador
 - Ofrece la creación de un punto de restauración del sistema
 - Genera un registro detallado de todas las operaciones realizadas
-- Verifica la política de ejecución de PowerShell
+- Respeta la política de ejecución existente de PowerShell
 
 ### Optimización de Aplicaciones
 Elimina aplicaciones preinstaladas no esenciales de Windows 10, incluyendo:
@@ -26,7 +28,7 @@ Elimina aplicaciones preinstaladas no esenciales de Windows 10, incluyendo:
 ### Mejoras de Privacidad
 Implementa múltiples configuraciones para mejorar la privacidad:
 
-- Deshabilita la telemetría de Windows
+- Solicita reducir datos de diagnóstico cuando sea posible
 - Configura políticas de recopilación de datos
 - Desactiva la publicidad personalizada
 - Deshabilita las experiencias personalizadas
@@ -37,21 +39,19 @@ Gestiona servicios del sistema para mejorar el rendimiento:
 
 - Deshabilita el servicio de telemetría (DiagTrack)
 - Desactiva el servicio de mensajes WAP Push
-- Optimiza el servicio de búsqueda de Windows
+- Conserva el servicio de búsqueda de Windows
 
 ### Limpieza del Sistema
 Realiza una limpieza integral del sistema:
 
-- Elimina archivos temporales
-- Limpia la papelera de reciclaje
-- Ejecuta la herramienta de limpieza de disco
-- Elimina cachés innecesarios
+- Ofrece vaciar la papelera de reciclaje
+- Ofrece abrir el Liberador de espacio para selección manual
 
 ### Características Opcionales
 Ofrece opciones adicionales de personalización:
 
 - Desinstalación de Microsoft Edge
-- Eliminación de OneDrive
+- Desinstalación de OneDrive sin eliminar las carpetas sincronizadas
 - Reinicio del sistema al finalizar
 
 ## Requisitos del Sistema
@@ -81,7 +81,7 @@ Ofrece opciones adicionales de personalización:
 ## Archivo de Registro
 
 El script genera automáticamente un archivo de registro detallado en el escritorio del usuario con el formato:
-`windows10_optimizacion_YYYY-MM-DD-HH-mm.log`
+`windows10_optimizacion_YYYY-MM-DD-HH-mm-ss.log`
 
 Este archivo contiene:
 - Hora y fecha de ejecución
@@ -94,7 +94,7 @@ Este archivo contiene:
 - Se recomienda crear un punto de restauración antes de ejecutar
 - El script requiere privilegios de administrador
 - Todas las operaciones se registran para auditoría
-- Las modificaciones son reversibles mediante punto de restauración
+- Un punto de restauración no sustituye una copia de seguridad; algunos cambios no son reversibles.
 
 ## Resolución de Problemas
 
